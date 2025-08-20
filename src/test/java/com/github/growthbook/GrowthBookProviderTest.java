@@ -1,9 +1,13 @@
 package com.github.growthbook;
 
-import dev.openfeature.sdk.*;
+import dev.openfeature.sdk.ErrorCode;
+import dev.openfeature.sdk.EvaluationContext;
+import dev.openfeature.sdk.ImmutableContext;
+import dev.openfeature.sdk.ProviderEvaluation;
+import dev.openfeature.sdk.Value;
 import dev.openfeature.sdk.exceptions.ProviderNotReadyError;
-import growthbook.sdk.java.FeatureResult;
-import growthbook.sdk.java.FeatureResultSource;
+import growthbook.sdk.java.model.FeatureResult;
+import growthbook.sdk.java.model.FeatureResultSource;
 import growthbook.sdk.java.multiusermode.GrowthBookClient;
 import growthbook.sdk.java.multiusermode.configurations.Options;
 import growthbook.sdk.java.multiusermode.configurations.UserContext;
@@ -18,11 +22,18 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.HashMap;
 import java.util.Map;
 
-import static dev.openfeature.sdk.ErrorCode.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static dev.openfeature.sdk.ErrorCode.FLAG_NOT_FOUND;
+import static dev.openfeature.sdk.ErrorCode.GENERAL;
+import static dev.openfeature.sdk.ErrorCode.INVALID_CONTEXT;
+import static dev.openfeature.sdk.ErrorCode.TYPE_MISMATCH;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.*;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 public class GrowthBookProviderTest {
@@ -35,7 +46,7 @@ public class GrowthBookProviderTest {
     @BeforeEach
     void setUp() {
         MockitoAnnotations.openMocks(this);
-        try (MockedStatic<GrowthBookClientFactory> mockedClientFactory = mockStatic(GrowthBookClientFactory.class)){
+        try (MockedStatic<GrowthBookClientFactory> mockedClientFactory = mockStatic(GrowthBookClientFactory.class)) {
             mockedClientFactory.when(() -> GrowthBookClientFactory.instance(any()))
                     .thenReturn(mockGrowthBookClient);
             mockedClientFactory.when(GrowthBookClientFactory::instance).thenReturn(mockGrowthBookClient);

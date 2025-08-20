@@ -1,9 +1,18 @@
 package com.github.growthbook;
 
-import com.google.gson.*;
-import dev.openfeature.sdk.*;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
+import dev.openfeature.sdk.ErrorCode;
+import dev.openfeature.sdk.EvaluationContext;
+import dev.openfeature.sdk.FeatureProvider;
+import dev.openfeature.sdk.Metadata;
+import dev.openfeature.sdk.ProviderEvaluation;
+import dev.openfeature.sdk.Value;
 import dev.openfeature.sdk.exceptions.ProviderNotReadyError;
-import growthbook.sdk.java.FeatureResult;
+import growthbook.sdk.java.model.FeatureResult;
 import growthbook.sdk.java.multiusermode.GrowthBookClient;
 import growthbook.sdk.java.multiusermode.configurations.Options;
 import growthbook.sdk.java.multiusermode.configurations.UserContext;
@@ -82,7 +91,7 @@ public class GrowthBookProvider implements FeatureProvider {
 
     // Convert OpenFeature's EvaluationContext to GrowthBook's UserContext
     private UserContext convertContext(EvaluationContext context) {
-        UserContext.UserContextBuilder builder = UserContext.builder();
+        UserContext.UserContextBuilder builder = new UserContext.UserContextBuilder();
 
         if (context == null) {
             return builder.build();
